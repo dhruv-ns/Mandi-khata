@@ -69,6 +69,7 @@ export function useVoiceAssistant({ settings, onDataChanged, onNavigate, onOpenR
     if (current.length === 0 || !navigator.onLine) return;
     setSyncingOffline(true);
     let syncedCount = 0;
+    const rejected = [];
 
     for (const item of current) {
       try {
@@ -78,14 +79,21 @@ export function useVoiceAssistant({ settings, onDataChanged, onNavigate, onOpenR
         });
         removeFromOfflineQueue(item.queueId);
         syncedCount += 1;
-      } catch {
-        break;
+      } catch (err) {
+        if (err.status >= 400 && err.status < 500) {
+          removeFromOfflineQueue(item.queueId);
+          rejected.push(err.message);
+        } else {
+          break;
+        }
       }
     }
 
     setOfflineQueue(readOfflineQueue());
     setSyncingOffline(false);
-    if (syncedCount > 0) {
+    if (rejected.length > 0) {
+      setBanner({ type: 'error', text: `Offline entry rejected: ${rejected[0]}` });
+    } else if (syncedCount > 0) {
       setBanner({ type: 'success', text: `Synced ${syncedCount} offline transaction(s) to server.` });
       onDataChanged?.();
     }

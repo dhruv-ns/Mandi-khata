@@ -114,6 +114,8 @@ export default function VoiceAssistantPage({
       setEditForm({
         partyId: voice.pendingDraft.parsed.partyId || '',
         commodityId: voice.pendingDraft.parsed.commodityId || '',
+        containerType: voice.pendingDraft.parsed.containerType || 'crate',
+        direction: voice.pendingDraft.parsed.direction || 'issued',
         quantity: voice.pendingDraft.parsed.quantity || '',
         unit: voice.pendingDraft.parsed.unit || 'kg',
         rate: voice.pendingDraft.parsed.rate ?? '',
@@ -146,19 +148,27 @@ export default function VoiceAssistantPage({
   const mic = voice.browserMic;
 
   const handleConfirmClick = () => {
+    const isContainer = voice.pendingDraft?.parsed?.intent === 'container_movement';
     const overrides = editingDraft
-      ? {
-          partyId: editForm.partyId ? Number(editForm.partyId) : null,
-          commodityId: editForm.commodityId ? Number(editForm.commodityId) : null,
-          quantity: Number(editForm.quantity),
-          unit: editForm.unit,
-          rate: Number(editForm.rate),
-          paidAmount: Number(editForm.paidAmount || 0),
-          applyMandiCharges: applyChargesOverride,
-          lotNumber: editForm.lotNumber || '',
-          vehicleNumber: editForm.vehicleNumber || '',
-          peshgiDeducted: Number(editForm.peshgiDeducted || 0),
-        }
+      ? isContainer
+        ? {
+            partyId: editForm.partyId ? Number(editForm.partyId) : null,
+            containerType: editForm.containerType,
+            direction: editForm.direction,
+            quantity: Number(editForm.quantity),
+          }
+        : {
+            partyId: editForm.partyId ? Number(editForm.partyId) : null,
+            commodityId: editForm.commodityId ? Number(editForm.commodityId) : null,
+            quantity: Number(editForm.quantity),
+            unit: editForm.unit,
+            rate: Number(editForm.rate),
+            paidAmount: Number(editForm.paidAmount || 0),
+            applyMandiCharges: applyChargesOverride,
+            lotNumber: editForm.lotNumber || '',
+            vehicleNumber: editForm.vehicleNumber || '',
+            peshgiDeducted: Number(editForm.peshgiDeducted || 0),
+          }
       : { applyMandiCharges: applyChargesOverride };
     voice.confirmDraft(overrides);
     setEditingDraft(false);
@@ -482,16 +492,54 @@ export default function VoiceAssistantPage({
                       </div>
                     </>
                   )}
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600">Paid Amount (₹)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      className="mk-input"
-                      value={editForm.paidAmount}
-                      onChange={(e) => setEditForm((f) => ({ ...f, paidAmount: e.target.value }))}
-                    />
-                  </div>
+                  {voice.pendingDraft.parsed.intent === 'container_movement' && (
+                    <>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-gray-600">Container Type</label>
+                        <select
+                          className="mk-input"
+                          value={editForm.containerType}
+                          onChange={(e) => setEditForm((f) => ({ ...f, containerType: e.target.value }))}
+                        >
+                          <option value="crate">Plastic Crate</option>
+                          <option value="bori">Empty Bori</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-gray-600">Direction</label>
+                        <select
+                          className="mk-input"
+                          value={editForm.direction}
+                          onChange={(e) => setEditForm((f) => ({ ...f, direction: e.target.value }))}
+                        >
+                          <option value="issued">Issued (Diya)</option>
+                          <option value="returned">Returned (Wapas)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-gray-600">Quantity</label>
+                        <input
+                          type="number"
+                          min="1"
+                          className="mk-input"
+                          value={editForm.quantity}
+                          onChange={(e) => setEditForm((f) => ({ ...f, quantity: e.target.value }))}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {voice.pendingDraft.parsed.intent !== 'container_movement' && (
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-gray-600">Paid Amount (₹)</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        className="mk-input"
+                        value={editForm.paidAmount}
+                        onChange={(e) => setEditForm((f) => ({ ...f, paidAmount: e.target.value }))}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
 

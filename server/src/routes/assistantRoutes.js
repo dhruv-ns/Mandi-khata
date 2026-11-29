@@ -281,7 +281,12 @@ export function createAssistantRouter(getDb) {
         rateUnit: overrides.rateUnit !== undefined ? overrides.rateUnit : base.rateUnit,
         paidAmount: overrides.paidAmount !== undefined ? Number(overrides.paidAmount) : base.paidAmount,
         paymentMode: overrides.paymentMode !== undefined ? overrides.paymentMode : base.paymentMode,
-        amount: overrides.amount !== undefined ? Number(overrides.amount) : base.amount,
+        amount:
+          overrides.amount !== undefined
+            ? Number(overrides.amount)
+            : overrides.paidAmount !== undefined && ['payment_received', 'payment_made'].includes(overrides.intent || overrides.type || base.intent)
+              ? Number(overrides.paidAmount)
+              : base.amount,
         applyMandiCharges: overrides.applyMandiCharges !== undefined ? Boolean(overrides.applyMandiCharges) : Boolean(base.applyMandiCharges),
         arhatPct: overrides.arhatPct !== undefined ? overrides.arhatPct : base.arhatPct,
         hamaliAmount: overrides.hamaliAmount !== undefined ? overrides.hamaliAmount : base.hamaliAmount,

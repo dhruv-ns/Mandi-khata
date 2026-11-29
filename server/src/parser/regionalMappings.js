@@ -241,7 +241,8 @@ export const REGIONAL_KEYWORD_MAPPINGS = [
   ['સેવ', 'save'],
   ['કરો', 'karo'],
   ['રદ', 'cancel'],
-  ['ના', 'cancel'],
+  ['નહિ', 'cancel'],
+  ['નથી', 'cancel'],
   ['રહેવા દો', 'rehne do'],
   ['છે', 'hai'],
   ['બિલ', 'bill'],
@@ -593,6 +594,10 @@ export function separateAttachedPostpositions(text) {
 }
 
 export function preprocessRegionalKeywords(text) {
+  const trimmedClean = String(text || '').trim().replace(/^[.,!?;:"'।\s]+|[.,!?;:"'।\s]+$/g, '');
+  if (trimmedClean === 'ના') {
+    return 'cancel';
+  }
   let result = separateAttachedPostpositions(text);
   // Sort longest phrases first so multi-word phrases like "रहेवा दो" or "kitta irundhu" match before single words
   const sorted = [...REGIONAL_KEYWORD_MAPPINGS].sort((a, b) => b[0].length - a[0].length);

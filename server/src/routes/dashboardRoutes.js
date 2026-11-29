@@ -43,7 +43,7 @@ export function createDashboardRouter(getDb) {
            COALESCE(SUM(CASE WHEN type IN ('purchase', 'farmer_patti') AND status = 'confirmed' THEN total_amount ELSE 0 END), 0) AS todayPurchases,
            COUNT(CASE WHEN status = 'confirmed' AND type != 'reversal' THEN 1 END) AS todayTxCount
          FROM transactions
-         WHERE date(transaction_date) = date('now', 'localtime')`
+         WHERE date(transaction_date, 'localtime') = date('now', 'localtime')`
       );
 
       const todayCashAgg = db.get(
@@ -51,7 +51,7 @@ export function createDashboardRouter(getDb) {
            COALESCE(SUM(CASE WHEN direction = 'received' AND status = 'confirmed' THEN amount ELSE 0 END), 0) AS cashIn,
            COALESCE(SUM(CASE WHEN direction = 'made' AND status = 'confirmed' THEN amount ELSE 0 END), 0) AS cashOut
          FROM payments
-         WHERE date(payment_date) = date('now', 'localtime')`
+         WHERE date(payment_date, 'localtime') = date('now', 'localtime')`
       );
 
       const ageingRows = computePartyAgeing(db);
@@ -77,12 +77,12 @@ export function createDashboardRouter(getDb) {
       );
 
       const activityChart = db.all(
-        `SELECT date(transaction_date) AS day,
+        `SELECT date(transaction_date, 'localtime') AS day,
                 COALESCE(SUM(CASE WHEN type = 'sale' AND status = 'confirmed' THEN total_amount ELSE 0 END), 0) AS sales,
                 COALESCE(SUM(CASE WHEN type IN ('purchase', 'farmer_patti') AND status = 'confirmed' THEN total_amount ELSE 0 END), 0) AS purchases
          FROM transactions
-         WHERE date(transaction_date) >= date('now', 'localtime', '-6 days')
-         GROUP BY date(transaction_date)
+         WHERE date(transaction_date, 'localtime') >= date('now', 'localtime', '-6 days')
+         GROUP BY date(transaction_date, 'localtime')
          ORDER BY day ASC`
       );
 
@@ -124,11 +124,11 @@ export function createDashboardRouter(getDb) {
       const conditions = ["status = 'confirmed'", "type != 'reversal'"];
       const params = [];
       if (from) {
-        conditions.push('date(transaction_date) >= date(?)');
+        conditions.push("date(transaction_date, 'localtime') >= date(?)");
         params.push(from);
       }
       if (to) {
-        conditions.push('date(transaction_date) <= date(?)');
+        conditions.push("date(transaction_date, 'localtime') <= date(?)");
         params.push(to);
       }
       const whereClause = conditions.join(' AND ');
@@ -150,23 +150,23 @@ export function createDashboardRouter(getDb) {
       );
 
       const dailySeries = db.all(
-        `SELECT date(transaction_date) AS period,
+        `SELECT date(transaction_date, 'localtime') AS period,
                 COALESCE(SUM(CASE WHEN type = 'sale' THEN total_amount ELSE 0 END), 0) AS sales,
                 COALESCE(SUM(CASE WHEN type IN ('purchase', 'farmer_patti') THEN total_amount ELSE 0 END), 0) AS purchases
          FROM transactions
          WHERE ${whereClause}
-         GROUP BY date(transaction_date)
+         GROUP BY date(transaction_date, 'localtime')
          ORDER BY period ASC`,
         ...params
       );
 
       const monthlySeries = db.all(
-        `SELECT strftime('%Y-%m', transaction_date) AS period,
+        `SELECT strftime('%Y-%m', transaction_date, 'localtime') AS period,
                 COALESCE(SUM(CASE WHEN type = 'sale' THEN total_amount ELSE 0 END), 0) AS sales,
                 COALESCE(SUM(CASE WHEN type IN ('purchase', 'farmer_patti') THEN total_amount ELSE 0 END), 0) AS purchases
          FROM transactions
          WHERE ${whereClause}
-         GROUP BY strftime('%Y-%m', transaction_date)
+         GROUP BY strftime('%Y-%m', transaction_date, 'localtime')
          ORDER BY period ASC`,
         ...params
       );
@@ -189,11 +189,11 @@ export function createDashboardRouter(getDb) {
       const payConds = ["p.status = 'confirmed'"];
       const payParams = [];
       if (from) {
-        payConds.push('date(p.payment_date) >= date(?)');
+        payConds.push("date(p.payment_date, 'localtime') >= date(?)");
         payParams.push(from);
       }
       if (to) {
-        payConds.push('date(p.payment_date) <= date(?)');
+        payConds.push("date(p.payment_date, 'localtime') <= date(?)");
         payParams.push(to);
       }
       const roznamchaEntries = db.all(
@@ -213,11 +213,11 @@ export function createDashboardRouter(getDb) {
       const wasteConds = ["m.movement_type IN ('wastage', 'moisture_cut')"];
       const wasteParams = [];
       if (from) {
-        wasteConds.push('date(m.created_at) >= date(?)');
+        wasteConds.push("date(m.created_at, 'localtime') >= date(?)");
         wasteParams.push(from);
       }
       if (to) {
-        wasteConds.push('date(m.created_at) <= date(?)');
+        wasteConds.push("date(m.created_at, 'localtime') <= date(?)");
         wasteParams.push(to);
       }
       const wasteAgg = db.get(

@@ -682,6 +682,29 @@ export function reverseTransaction(db, transactionId, { reason = 'Trader request
       }
     }
 
+    if (orig.lot_number && orig.commodity_id && orig.normalized_qty > 0) {
+      const lotRow = db.get('SELECT * FROM lots WHERE lot_number = ? AND commodity_id = ?', orig.lot_number, orig.commodity_id);
+      if (lotRow) {
+        const lotDelta = orig.type === 'sale' ? orig.normalized_qty : -orig.normalized_qty;
+        const nextRem = Math.max(0, Math.round((lotRow.remaining_qty + lotDelta) * 1000) / 1000);
+        db.run('UPDATE lots SET remaining_qty = ?, status = ? WHERE id = ?', nextRem, nextRem <= 0 ? 'exhausted' : 'active', lotRow.id);
+      }
+    }
+
+    const linkedContainers = db.all('SELECT * FROM container_movements WHERE transaction_id = ?', orig.id);
+    for (const cm of linkedContainers) {
+      const reverseDir = cm.direction === 'issued' ? 'returned' : 'issued';
+      recordContainerMovementInternal(db, {
+        partyId: cm.party_id,
+        transactionId: orig.id,
+        containerType: cm.container_type,
+        direction: reverseDir,
+        qty: cm.qty,
+        notes: `Reversal of ${orig.receipt_number}`,
+        timestamp,
+      });
+    }
+
     db.run("UPDATE transactions SET status = 'reversed', updated_at = ? WHERE id = ?", timestamp, orig.id);
     db.run("UPDATE payments SET status = 'reversed' WHERE transaction_id = ?", orig.id);
 
@@ -885,28 +908,28 @@ export function executeBusinessQuery(db, parsed) {
   }
 
   if (intent === 'sales_query' || intent === 'purchase_query') {
-    const txType = intent === 'sales_query' ? 'sale' : 'purchase';
-    const label = txType === 'sale' ? 'sale' : 'purchase';
+    const isPurchase = intent === 'purchase_query';
+    const label = isPurchase ? 'purchase' : 'sale';
     const scope = parsed.dateScope || 'today';
 
-    let dateCondition = "date(transaction_date) = date('now', 'localtime')";
+    let dateCondition = "date(transaction_date, 'localtime') = date('now', 'localtime')";
     let scopeLabel = 'Aaj ki';
     if (scope === 'yesterday') {
-      dateCondition = "date(transaction_date) = date('now', 'localtime', '-1 day')";
+      dateCondition = "date(transaction_date, 'localtime') = date('now', 'localtime', '-1 day')";
       scopeLabel = 'Kal ki';
     } else if (scope === 'week') {
-      dateCondition = "date(transaction_date) >= date('now', 'localtime', '-6 days')";
+      dateCondition = "date(transaction_date, 'localtime') >= date('now', 'localtime', '-6 days')";
       scopeLabel = 'Is hafte ki';
     } else if (scope === 'month') {
-      dateCondition = "strftime('%Y-%m', transaction_date) = strftime('%Y-%m', 'now', 'localtime')";
+      dateCondition = "strftime('%Y-%m', transaction_date, 'localtime') = strftime('%Y-%m', 'now', 'localtime')";
       scopeLabel = 'Is mahine ki';
     }
 
+    const typeFilter = isPurchase ? "type IN ('purchase', 'farmer_patti')" : "type = 'sale'";
     const stats = db.get(
       `SELECT COUNT(*) AS count, COALESCE(SUM(total_amount), 0) AS total, COALESCE(SUM(paid_amount), 0) AS paid
        FROM transactions
-       WHERE type = ? AND status = 'confirmed' AND ${dateCondition}`,
-      txType
+       WHERE ${typeFilter} AND status = 'confirmed' AND ${dateCondition}`
     );
 
     if (!stats || stats.count === 0) {

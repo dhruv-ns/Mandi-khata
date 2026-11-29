@@ -292,5 +292,28 @@ describe('Transaction Engine, Inventory Sync & Party Khata', () => {
       (err) => err.code === 'OWNER_ROLE_REQUIRED'
     );
   });
+
+  it('reverses linked lot remaining_qty and crates_balance when a sale with lot and crates is reversed', () => {
+    const cratesStart = ramesh.crates_balance;
+    const lotStart = db.get("SELECT remaining_qty FROM lots WHERE lot_number = 'LOT-ALOO-101'").remaining_qty;
+
+    const { transaction: saleWithLotAndCrates } = commitTransaction(db, {
+      type: 'sale',
+      partyId: ramesh.id,
+      commodityId: aloo.id,
+      quantity: 20,
+      unit: 'kg',
+      rate: 25,
+      lotNumber: 'LOT-ALOO-101',
+      cratesIssued: 5,
+    });
+
+    assert.equal(db.get("SELECT remaining_qty FROM lots WHERE lot_number = 'LOT-ALOO-101'").remaining_qty, lotStart - 20);
+    assert.equal(db.get('SELECT crates_balance FROM parties WHERE id = ?', ramesh.id).crates_balance, cratesStart + 5);
+
+    reverseTransaction(db, saleWithLotAndCrates.id, { reason: 'Revert lot + crates' });
+    assert.equal(db.get("SELECT remaining_qty FROM lots WHERE lot_number = 'LOT-ALOO-101'").remaining_qty, lotStart);
+    assert.equal(db.get('SELECT crates_balance FROM parties WHERE id = ?', ramesh.id).crates_balance, cratesStart);
+  });
 });
 

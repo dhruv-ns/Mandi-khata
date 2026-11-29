@@ -309,6 +309,13 @@ describe('Indian Regional Languages Support (Marathi, Gujarati, Punjabi, Tamil, 
 
     const confirm = parseMandiCommand('હા, સેવ કરો.', { ...ctx, pendingDraft: { payload: sale } });
     assert.equal(confirm.intent, 'confirm_pending');
+
+    const cancelGu = parseMandiCommand('ના.', { ...ctx, pendingDraft: { payload: sale } });
+    assert.equal(cancelGu.intent, 'cancel_pending');
+
+    const balGu = parseMandiCommand('રમેશ ના ૫૦૦ રૂપિયા કેટલું બાકી?', ctx);
+    assert.equal(balGu.intent, 'balance_query');
+    assert.equal(balGu.party, 'Ramesh Kumar');
   });
 
   it('38. Punjabi: parses Gurmukhi Punjabi sale, purchase, inventory query, and confirmation', () => {
