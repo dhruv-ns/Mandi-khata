@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FAF7F0;
+    color: #1F2937;
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .mk-card {
+    @apply bg-white border border-[#DCE4DC] rounded-xl shadow-sm;
+  }
+
+  .mk-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#143326] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+  }
+
+  .mk-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#C7D3C7] bg-[#E9F0EA] px-4 py-2.5 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#DCE7DD] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+  }
+
+  .mk-btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#C86D3B] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#B35B2B] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+  }
+
+  .mk-input {
+    @apply w-full rounded-lg border border-[#CBD5CB] bg-white px-3.5 py-2.5 text-sm text-[#1F2937] placeholder:text-gray-400 focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15 min-h-[44px];
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-receipt-area,
+  #printable-receipt-area * {
+    visibility: visible !important;
+  }
+  #printable-receipt-area {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

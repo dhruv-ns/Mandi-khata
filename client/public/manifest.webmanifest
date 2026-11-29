@@ -1,0 +1,11 @@
+{
+  "name": "Mandi Khata — Voice Inventory & Accounting",
+  "short_name": "Mandi Khata",
+  "description": "Voice-first inventory, Arhat billing, Kisan Patti, and digital khata for Indian mandi traders.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F0",
+  "theme_color": "#1B4332",
+  "orientation": "portrait-primary"
+}
+
