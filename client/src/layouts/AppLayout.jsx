@@ -20,6 +20,8 @@ import {
   WifiOff,
   Shield,
   RefreshCw,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { formatINR } from '../utils/format';
 
@@ -33,6 +35,25 @@ export const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', hindi: 'सेटिंग्स', icon: Settings },
 ];
 
+function ThemeToggleButton({ isDark, onToggle, compact = false }) {
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={label}
+      aria-pressed={isDark}
+      title={label}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DCE4DC] bg-[#E9F0EA] text-[#1B4332] font-semibold transition-colors hover:bg-[#DCE7DD] ${
+        compact ? 'p-2 text-xs' : 'px-2.5 py-1.5 text-xs shrink-0'
+      }`}
+    >
+      {isDark ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4" />}
+      {!compact && <span>{isDark ? 'Light' : 'Dark'}</span>}
+    </button>
+  );
+}
+
 export default function AppLayout({
   activeTab,
   onNavigate,
@@ -40,6 +61,8 @@ export default function AppLayout({
   lowStockCount,
   operatorRole = 'owner',
   voice,
+  isDark = false,
+  onToggleTheme,
   children,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -64,14 +87,17 @@ export default function AppLayout({
     <div className="min-h-screen bg-[#FAF7F0] text-[#1F2937] flex flex-col lg:flex-row">
       {/* Desktop Persistent Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#DCE4DC] bg-white">
-        <div className="flex items-center gap-3 border-b border-[#E5ECE5] px-5 py-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-white shadow-sm">
-            <Sprout className="h-5 w-5" />
+        <div className="flex items-center justify-between gap-2 border-b border-[#E5ECE5] px-4 py-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B4332] text-white shadow-sm">
+              <Sprout className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-base font-bold tracking-tight text-[#1B4332] truncate">Mandi Khata</div>
+              <div className="truncate text-xs text-gray-500">{businessName || 'Digital Bahikhata'}</div>
+            </div>
           </div>
-          <div className="min-w-0">
-            <div className="text-lg font-bold tracking-tight text-[#1B4332]">Mandi Khata</div>
-            <div className="truncate text-xs text-gray-500">{businessName || 'Digital Bahikhata'}</div>
-          </div>
+          {onToggleTheme && <ThemeToggleButton isDark={isDark} onToggle={onToggleTheme} />}
         </div>
 
         <div className="p-4 space-y-2">
@@ -188,6 +214,7 @@ export default function AppLayout({
           {!voice?.isOnline && (
             <span className="rounded bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-700">Offline</span>
           )}
+          {onToggleTheme && <ThemeToggleButton isDark={isDark} onToggle={onToggleTheme} compact />}
           <button
             onClick={() => handleSelect('assistant')}
             className="inline-flex items-center gap-1 rounded-lg bg-[#C86D3B] px-3 py-2 text-xs font-semibold text-white"

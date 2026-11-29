@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ReceiptModal from './components/ReceiptModal';
+import { useTheme } from './hooks/useTheme';
 import { useVoiceAssistant } from './hooks/useVoiceAssistant';
 import AppLayout from './layouts/AppLayout';
 import DashboardPage from './pages/DashboardPage';
@@ -21,6 +22,7 @@ export default function App() {
   const [lowStockCount, setLowStockCount] = useState(0);
   const [operatorRole, setOperatorRole] = useState('owner');
   const [settings, setSettings] = useState({});
+  const { isDark, toggleTheme } = useTheme();
 
   const refreshGlobalMeta = useCallback(() => {
     api
@@ -75,12 +77,15 @@ export default function App() {
       lowStockCount={lowStockCount}
       operatorRole={operatorRole}
       voice={voice}
+      isDark={isDark}
+      onToggleTheme={toggleTheme}
     >
       {activeTab === 'dashboard' && (
         <DashboardPage
           onNavigate={handleNavigate}
           onOpenReceipt={(id) => setReceiptTxId(id)}
           refreshKey={refreshKey}
+          isDark={isDark}
         />
       )}
 
@@ -123,7 +128,7 @@ export default function App() {
         />
       )}
 
-      {activeTab === 'reports' && <ReportsPage refreshKey={refreshKey} />}
+      {activeTab === 'reports' && <ReportsPage refreshKey={refreshKey} isDark={isDark} />}
 
       {activeTab === 'settings' && (
         <SettingsPage

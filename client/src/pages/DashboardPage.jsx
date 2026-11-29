@@ -22,7 +22,7 @@ import { api } from '../services/api';
 import { readOfflineSnapshot, saveOfflineSnapshot } from '../services/offlineQueue';
 import { formatDateTime, formatINR, TX_TYPE_META } from '../utils/format';
 
-export default function DashboardPage({ onNavigate, onOpenReceipt, refreshKey }) {
+export default function DashboardPage({ onNavigate, onOpenReceipt, refreshKey, isDark = false }) {
   const [data, setData] = useState(() => readOfflineSnapshot('dashboard', null));
   const [loading, setLoading] = useState(!data);
   const [error, setError] = useState('');
@@ -250,13 +250,20 @@ export default function DashboardPage({ onNavigate, onOpenReceipt, refreshKey })
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={activityChart}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5ECE5" />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#4B5563' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#4B5563' }} />
-                  <Tooltip formatter={(val) => formatINR(val)} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#26352C' : '#E5ECE5'} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: isDark ? '#A7B5AC' : '#4B5563' }} />
+                  <YAxis tick={{ fontSize: 12, fill: isDark ? '#A7B5AC' : '#4B5563' }} />
+                  <Tooltip
+                    formatter={(val) => formatINR(val)}
+                    contentStyle={
+                      isDark
+                        ? { backgroundColor: '#16201B', borderColor: '#304438', color: '#E8EFEA' }
+                        : undefined
+                    }
+                  />
                   <Legend />
-                  <Bar dataKey="sales" name="Sales (₹)" fill="#1B4332" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="purchases" name="Purchases / Patti (₹)" fill="#C86D3B" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="sales" name="Sales (₹)" fill={isDark ? '#52B788' : '#1B4332'} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="purchases" name="Purchases / Patti (₹)" fill={isDark ? '#E28E5F' : '#C86D3B'} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

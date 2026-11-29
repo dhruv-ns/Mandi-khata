@@ -7,20 +7,26 @@
     background-color: #FAF7F0;
     color: #1F2937;
     font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  html.dark body {
+    background-color: #0E1511;
+    color: #E8EFEA;
   }
 }
 
 @layer components {
   .mk-card {
-    @apply bg-white border border-[#DCE4DC] rounded-xl shadow-sm;
+    @apply bg-white border border-[#DCE4DC] rounded-xl shadow-sm dark:bg-[#16201B] dark:border-[#26352C];
   }
 
   .mk-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#143326] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#143326] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px] dark:bg-[#2D6A4F] dark:hover:bg-[#388060];
   }
 
   .mk-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#C7D3C7] bg-[#E9F0EA] px-4 py-2.5 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#DCE7DD] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#C7D3C7] bg-[#E9F0EA] px-4 py-2.5 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#DCE7DD] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px] dark:border-[#334A3E] dark:bg-[#1E2E26] dark:text-[#A7E3C0] dark:hover:bg-[#263A30];
   }
 
   .mk-btn-accent {
@@ -28,8 +34,211 @@
   }
 
   .mk-input {
-    @apply w-full rounded-lg border border-[#CBD5CB] bg-white px-3.5 py-2.5 text-sm text-[#1F2937] placeholder:text-gray-400 focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15 min-h-[44px];
+    @apply w-full rounded-lg border border-[#CBD5CB] bg-white px-3.5 py-2.5 text-sm text-[#1F2937] placeholder:text-gray-400 focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15 min-h-[44px] dark:border-[#2E4136] dark:bg-[#101914] dark:text-[#E8EFEA] dark:placeholder:text-[#7E9184] dark:focus:border-[#52B788] dark:focus:ring-[#52B788]/20;
   }
+}
+
+/* Dark theme harmonization for existing surface, text, border, and badge utilities */
+html.dark .bg-\[\#FAF7F0\] {
+  background-color: #0E1511;
+}
+
+html.dark .bg-white {
+  background-color: #16201B;
+}
+
+html.dark .bg-white\/95 {
+  background-color: rgba(22, 32, 27, 0.95);
+}
+
+html.dark .bg-white\/80 {
+  background-color: rgba(22, 32, 27, 0.85);
+}
+
+html.dark .bg-\[\#E9F0EA\] {
+  background-color: #1D2D24;
+}
+
+html.dark .bg-\[\#FDF3ED\] {
+  background-color: #2B1D15;
+}
+
+html.dark .bg-gray-100 {
+  background-color: #1C2721;
+}
+
+html.dark .bg-gray-200 {
+  background-color: #26352C;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.22);
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/40 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.22);
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-50\/30 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.22);
+}
+
+html.dark .bg-orange-50 {
+  background-color: rgba(249, 115, 22, 0.14);
+}
+
+html.dark .bg-teal-50 {
+  background-color: rgba(20, 184, 166, 0.14);
+}
+
+html.dark .hover\:bg-\[\#E9F0EA\]:hover {
+  background-color: #203229;
+}
+
+html.dark .hover\:bg-\[\#FAF7F0\]:hover {
+  background-color: #1A2720;
+}
+
+html.dark .hover\:bg-\[\#D8E7DC\]:hover,
+html.dark .hover\:bg-\[\#DCE7DD\]:hover {
+  background-color: #263A30;
+}
+
+html.dark .hover\:bg-amber-50:hover {
+  background-color: rgba(245, 158, 11, 0.2);
+}
+
+html.dark .hover\:bg-rose-50:hover,
+html.dark .hover\:bg-rose-100:hover {
+  background-color: rgba(244, 63, 94, 0.24);
+}
+
+html.dark .focus\:bg-white:focus {
+  background-color: #16201B;
+}
+
+html.dark .text-\[\#1B4332\] {
+  color: #74C69D;
+}
+
+html.dark .hover\:text-\[\#1B4332\]:hover {
+  color: #95D5B2;
+}
+
+html.dark .text-\[\#1F2937\] {
+  color: #E8EFEA;
+}
+
+html.dark .text-\[\#374151\] {
+  color: #CBD5CE;
+}
+
+html.dark .text-gray-700 {
+  color: #CBD5CE;
+}
+
+html.dark .text-gray-600 {
+  color: #A7B5AC;
+}
+
+html.dark .text-gray-500 {
+  color: #8EA094;
+}
+
+html.dark .text-gray-400 {
+  color: #728579;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #6EE7B7;
+}
+
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #FCD34D;
+}
+
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900 {
+  color: #FDA4AF;
+}
+
+html.dark .text-orange-700 {
+  color: #FDBA74;
+}
+
+html.dark .text-teal-700 {
+  color: #5EEAD4;
+}
+
+html.dark .text-\[\#C86D3B\] {
+  color: #E28E5F;
+}
+
+html.dark .border-\[\#DCE4DC\],
+html.dark .border-\[\#E5ECE5\] {
+  border-color: #26352C;
+}
+
+html.dark .border-\[\#CBD5CB\],
+html.dark .border-\[\#C7D3C7\],
+html.dark .border-\[\#B5D1BD\],
+html.dark .border-\[\#B5C6B5\],
+html.dark .border-gray-200,
+html.dark .border-gray-300 {
+  border-color: #304438;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html.dark .border-rose-200,
+html.dark .border-rose-300 {
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+html.dark .divide-\[\#EEF2EE\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #223027;
+}
+
+/* Keep active green badges/buttons crisp white text */
+html.dark .bg-\[\#1B4332\].text-white,
+html.dark .bg-\[\#1B4332\] .text-white {
+  color: #FFFFFF;
+}
+
+html.dark .bg-amber-400.text-\[\#1B4332\] {
+  color: #0D2219;
 }
 
 @media print {
@@ -39,6 +248,7 @@
   #printable-receipt-area,
   #printable-receipt-area * {
     visibility: visible !important;
+    color: #111827 !important;
   }
   #printable-receipt-area {
     position: absolute !important;
@@ -50,5 +260,6 @@
     padding: 8px !important;
     box-shadow: none !important;
     border: none !important;
+    background: #FFFFFF !important;
   }
 }
